@@ -1,0 +1,21 @@
+name: C Build & Test
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Build project
+      run: make
+    
+    - name: Verify binary
+      run: ls -la bin/text_processor
+    
+    - name: Run tests
+      run: make test
+    
+    - name: Clean after build
+      run: make clean
