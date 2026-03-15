@@ -8,22 +8,37 @@ int count_words(const char *filename) {
     if (!file) {
         return -1;
     }
-    
+
     int count = 0;
-    int in_word = 0;
+    int in_token = 0;
+    int has_word_char = 0;
     int ch;
-    
+
     while ((ch = fgetc(file)) != EOF) {
-        if (isalpha(ch)) {
-            if (!in_word) {
-                count++;
-                in_word = 1;
+        unsigned char uch = (unsigned char) ch;
+
+        if (!isspace(uch)) {
+            if (!in_token) {
+                in_token = 1;
+                has_word_char = 0;
+            }
+
+            if (isalnum(uch) || uch >= 128) {
+                has_word_char = 1;
             }
         } else {
-            in_word = 0;
+            if (in_token && has_word_char) {
+                count++;
+            }
+            in_token = 0;
+            has_word_char = 0;
         }
     }
-    
+
+    if (in_token && has_word_char) {
+        count++;
+    }
+
     fclose(file);
     return count;
 }

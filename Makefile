@@ -1,32 +1,19 @@
 CC=gcc
-CFLAGS=-Wall -Wextra -std=c99 -O2 -Iinclude
-TARGET=bin/text_processor
-SRCDIR=src
-INCDIR=include
-OBJDIR=obj
-SOURCES=$(wildcard $(SRCDIR)/*.c)
-OBJECTS=$(SOURCES:$(SRCDIR)/%.c=$(OBJDIR)/%.o)
+CFLAGS=-Wall -Wextra -std=c99 -Iinclude
+TARGET=text_processor
+SOURCES=src/main.c src/console.c src/fileproc.c
+HEADERS=include/console.h include/fileproc.h
 
 all: $(TARGET)
 
-$(TARGET): $(OBJECTS) | bin/
-	$(CC) $(OBJECTS) -o $@
+$(TARGET): $(SOURCES) $(HEADERS)
+	$(CC) $(CFLAGS) $(SOURCES) -o $(TARGET)
 
-$(OBJDIR)/%.o: $(SRCDIR)/%.c | obj/
-	$(CC) $(CFLAGS) -c $< -o $@
-
-bin/:
-	mkdir -p bin/
-
-obj/:
-	mkdir -p obj/
+test: src/test_fileproc.c $(SOURCES) $(HEADERS)
+	$(CC) $(CFLAGS) src/test_fileproc.c src/console.c src/fileproc.c -o test_fileproc
+	./test_fileproc
 
 clean:
-	rm -rf bin/ obj/
+	rm -f $(TARGET) test_fileproc *.txt
 
-rebuild: clean all
-
-test: $(TARGET)
-	./$(TARGET)
-
-.PHONY: all clean rebuild test
+.PHONY: all test clean
